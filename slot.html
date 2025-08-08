@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>パチスロゲーム</title>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-family: Arial, sans-serif;
+            background: #f0f0f0;
+        }
+        .reel-container {
+            display: flex;
+            gap: 20px;
+            margin: 20px;
+        }
+        .reel {
+            width: 100px;
+            height: 100px;
+            border: 2px solid #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2em;
+            background: #fff;
+        }
+        .spinning {
+            animation: spin 0.1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 1em;
+            margin: 10px;
+            cursor: pointer;
+            background: #007bff;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎰 パチスロゲーム</h1>
+    <div class="reel-container">
+        <div class="reel" id="reel1">7</div>
+        <div class="reel" id="reel2">7</div>
+        <div class="reel" id="reel3">7</div>
+    </div>
+    <button id="lever">レバー</button>
+    <button id="stop1">ストップ1</button>
+    <button id="stop2">ストップ2</button>
+    <button id="stop3">ストップ3</button>
+
+    <script>
+        const reels = [document.getElementById('reel1'), document.getElementById('reel2'), document.getElementById('reel3')];
+        const lever = document.getElementById('lever');
+        const stopButtons = [document.getElementById('stop1'), document.getElementById('stop2'), document.getElementById('stop3')];
+        let spinning = [false, false, false];
+        let intervals = [null, null, null];
+
+        function getRandomSymbol() {
+            const symbols = ['7', 'BAR', '桜', '星', 'ベル'];
+            return symbols[Math.floor(Math.random() * symbols.length)];
+        }
+
+        lever.addEventListener('click', () => {
+            if (spinning.some(s => s)) return; // 回転中なら無視
+            spinning = [true, true, true];
+            reels.forEach((reel, i) => {
+                reel.classList.add('spinning');
+                intervals[i] = setInterval(() => {
+                    reel.textContent = getRandomSymbol();
+                }, 100);
+            });
+        });
+
+        stopButtons.forEach((button, i) => {
+            button.addEventListener('click', () => {
+                if (spinning[i]) {
+                    spinning[i] = false;
+                    clearInterval(intervals[i]);
+                    reels[i].classList.remove('spinning');
+                    // 全て停止したら結果判定
+                    if (!spinning.some(s => s)) {
+                        const result = reels.map(r => r.textContent);
+                        if (result[0] === result[1] && result[1] === result[2]) {
+                            alert('🎉 おめでとう！揃いました！');
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
